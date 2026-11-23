@@ -1,3 +1,7 @@
 *.env
 *.parquet
 *.csv*
+
+models/
+tmp/
+serving_dir/

@@ -1,3 +1,9 @@
+/*
+=====================================================================================================
+CREATED A PREDICTIVE MODEL(LINEAR REGRESSION) THAT PREDICTS TIP AMOUNT BASED ON PRE-DEFINED FEATURES
+=====================================================================================================
+*/
+
 -- Picking the requred features to predict the tip_amount of a ride
 SELECT 
   passenger_count, 
