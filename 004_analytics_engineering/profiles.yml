@@ -1,0 +1,26 @@
+analytics_engineering:
+  target: dev
+  outputs:
+    # Local DuckDB reading from BigQuery via the community extension
+    dev:
+      type: duckdb
+      path: "data/dev.duckdb"
+      threads: 4
+      extensions:
+        - name: bigquery
+          repo: community
+      attach:
+        - path: "project={{ env_var('GCP_PROJECT_ID') }}"
+          type: bigquery
+          alias: bq
+          read_only: true
+
+    # Direct BigQuery execution (optional, requires `uv add dbt-bigquery`)
+    bq_dev:
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: analytics_dev
+      threads: 4
+      location: US

@@ -1,0 +1,24 @@
+name: 'analytics_engineering'
+version: '1.0.0'
+
+# Must match the top-level profile key in profiles.yml
+profile: 'analytics_engineering'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Configuring models
+models:
+  analytics_engineering:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
