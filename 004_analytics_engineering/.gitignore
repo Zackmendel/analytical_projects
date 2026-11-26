@@ -11,3 +11,4 @@ dbt_packages/
 
 # Local environment variables
 .env
+dbt_internal_packages/
