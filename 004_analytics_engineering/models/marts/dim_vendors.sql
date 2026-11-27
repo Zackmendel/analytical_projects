@@ -1,14 +1,14 @@
 WITH trips AS (
-    SELECT * 
+    SELECT *
     FROM {{ ref('int_trips_unioned') }}
 ),
 
 vendors AS (
     SELECT DISTINCT
-        vendor_id,
-        {{ get_vendor_data('vendor_id') }} as vendor_name
+        vendorid,
+        {{ get_vendor_data('vendorid') }} as vendor_name
     FROM trips
 )
 
-SELECT * 
+SELECT *
 FROM vendors
