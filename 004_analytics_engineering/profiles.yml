@@ -9,16 +9,9 @@ analytics_engineering:
       threads: 1
       extensions:
         - parquet
-        - name: bigquery
-          repo: community
       settings:
         memory_limit: '2GB'
         preserve_insertion_order: false
-      attach:
-        - path: "project={{ env_var('GCP_PROJECT_ID') }}"
-          type: bigquery
-          alias: bq
-          read_only: true
 
     # DuckDB Production profile
     prod:
