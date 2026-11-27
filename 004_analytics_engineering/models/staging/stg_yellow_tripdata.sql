@@ -17,7 +17,7 @@ renamed AS (
 
         -- trip info
         store_and_fwd_flag,
-        CAST(passenger_count AS INTEGER) AS pASsenger_count,
+        CAST(passenger_count AS INTEGER) AS passenger_count,
         CAST(trip_distance AS NUMERIC) AS trip_distance,
         CAST(1 AS INTEGER) AS trip_type,
 

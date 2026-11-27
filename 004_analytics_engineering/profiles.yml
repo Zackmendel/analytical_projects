@@ -10,8 +10,9 @@ analytics_engineering:
       extensions:
         - parquet
       settings:
-        memory_limit: '2GB'
+        memory_limit: '4GB'
         preserve_insertion_order: false
+        temp_directory: 'data/duckdb_tmp'
 
     # DuckDB Production profile
     prod:
@@ -22,8 +23,9 @@ analytics_engineering:
       extensions:
         - parquet
       settings:
-        memory_limit: '2GB'
+        memory_limit: '4GB'
         preserve_insertion_order: false
+        temp_directory: 'data/duckdb_tmp'
 
     # Direct BigQuery execution (optional, requires `uv add dbt-bigquery`)
     bq_dev:

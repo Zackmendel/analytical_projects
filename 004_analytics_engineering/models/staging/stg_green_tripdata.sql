@@ -17,7 +17,7 @@ SELECT
 
     -- trip info
     store_and_fwd_flag,
-    CAST(pASsenger_count AS INTEGER) AS pASsenger_count,
+    CAST(pASsenger_count AS INTEGER) AS passenger_count,
     CAST(trip_distance AS NUMERIC) AS trip_distance,
     CAST(trip_type AS INTEGER) AS trip_type,
 
