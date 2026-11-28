@@ -1,8 +1,18 @@
+version: 2
+
 sources:
-  - name: nytaxi
-    database: taxi_rides_ny
-    schema: prod
+  - name: staging
+    description: >
+      Raw NYC taxi trip data loaded from BigQuery external tables.
+      Contains both yellow and green taxi trip records for 2019-2020.
+    database: production
+    schema: trips_data_all
 
     tables:
       - name: green_tripdata
+        description: >
+          Green taxi trip records. Green taxis operate primarily in
+          outer boroughs (outside Manhattan).
+
       - name: yellow_tripdata
+        description: Yellow taxi trips, primarily from Manhattan

@@ -1,0 +1,335 @@
+version: 2
+
+models:
+  - name: stg_green_tripdata
+    description: >
+      Cleaned and type-cast staging model for NYC green taxi trips.
+      Filters out records with null vendorid.
+    config:
+      meta:
+        layer: staging
+        source_system: nyc_tlc
+    columns:
+      - name: vendorid
+        description: TPEP/LPEP provider code (1 = Creative Mobile Technologies, 2 = VeriFone Inc., 4 = Unknown/Other).
+        data_type: integer
+      - name: ratecodeid
+        description: Final rate code in effect at the end of the trip (1 = Standard, 2 = JFK, 3 = Newark, 4 = Nassau/Westchester, 5 = Negotiated, 6 = Group ride).
+        data_type: integer
+      - name: pickup_locationid
+        description: TLC Taxi Zone ID where the taximeter was engaged.
+        data_type: integer
+      - name: dropoff_locationid
+        description: TLC Taxi Zone ID where the taximeter was disengaged.
+        data_type: integer
+      - name: pickup_datetime
+        description: Date and time when the meter was engaged.
+        data_type: timestamp
+      - name: dropoff_datetime
+        description: Date and time when the meter was disengaged.
+        data_type: timestamp
+      - name: store_and_fwd_flag
+        description: Whether the trip record was held in vehicle memory before sending to the vendor (Y/N).
+        data_type: varchar
+      - name: passenger_count
+        description: Number of passengers in the vehicle (driver-entered value).
+        data_type: integer
+      - name: trip_distance
+        description: Elapsed trip distance in miles reported by the taximeter.
+        data_type: numeric
+      - name: trip_type
+        description: Code indicating whether the trip was street-hail (1) or dispatch (2).
+        data_type: integer
+      - name: fare_amount
+        description: Time-and-distance fare calculated by the meter.
+        data_type: numeric
+      - name: extra
+        description: Miscellaneous extras and surcharges (e.g., rush hour and overnight charges).
+        data_type: numeric
+      - name: mta_tax
+        description: MTA tax automatically triggered based on the metered rate in use.
+        data_type: numeric
+      - name: tip_amount
+        description: Tip amount (automatically populated for credit card tips; cash tips excluded).
+        data_type: numeric
+      - name: tolls_amount
+        description: Total amount of all tolls paid during the trip.
+        data_type: numeric
+      - name: ehail_fee
+        description: E-hail fee charged for the trip.
+        data_type: numeric
+      - name: improvement_surcharge
+        description: Improvement surcharge assessed on hailed trips at flag drop.
+        data_type: numeric
+      - name: total_amount
+        description: Total amount charged to passengers (does not include cash tips).
+        data_type: numeric
+      - name: payment_type
+        description: Numeric code signifying how the passenger paid for the trip.
+        data_type: integer
+      - name: payment_type_description
+        description: Human-readable payment method derived from payment_type.
+        data_type: varchar
+
+  - name: stg_yellow_tripdata
+    description: >
+      Cleaned and type-cast staging model for NYC yellow taxi trips.
+      Filters out records with null vendorid and defaults trip_type=1 and ehail_fee=0 for schema alignment with green trips.
+    config:
+      meta:
+        layer: staging
+        source_system: nyc_tlc
+    columns:
+      - name: vendorid
+        description: TPEP/LPEP provider code (1 = Creative Mobile Technologies, 2 = VeriFone Inc., 4 = Unknown/Other).
+        data_type: integer
+      - name: ratecodeid
+        description: Final rate code in effect at the end of the trip.
+        data_type: integer
+      - name: pickup_locationid
+        description: TLC Taxi Zone ID where the taximeter was engaged.
+        data_type: integer
+      - name: dropoff_locationid
+        description: TLC Taxi Zone ID where the taximeter was disengaged.
+        data_type: integer
+      - name: pickup_datetime
+        description: Date and time when the meter was engaged.
+        data_type: timestamp
+      - name: dropoff_datetime
+        description: Date and time when the meter was disengaged.
+        data_type: timestamp
+      - name: store_and_fwd_flag
+        description: Whether the trip record was held in vehicle memory before sending to the vendor (Y/N).
+        data_type: varchar
+      - name: passenger_count
+        description: Number of passengers in the vehicle (driver-entered value).
+        data_type: integer
+      - name: trip_distance
+        description: Elapsed trip distance in miles reported by the taximeter.
+        data_type: numeric
+      - name: trip_type
+        description: Code indicating whether the trip was street-hail (1) or dispatch (2); defaulted to 1 for yellow taxis.
+        data_type: integer
+      - name: fare_amount
+        description: Time-and-distance fare calculated by the meter.
+        data_type: numeric
+      - name: extra
+        description: Miscellaneous extras and surcharges.
+        data_type: numeric
+      - name: mta_tax
+        description: MTA tax automatically triggered based on the metered rate in use.
+        data_type: numeric
+      - name: tip_amount
+        description: Tip amount (credit card tips only).
+        data_type: numeric
+      - name: tolls_amount
+        description: Total amount of all tolls paid during the trip.
+        data_type: numeric
+      - name: ehail_fee
+        description: E-hail fee (always 0 for yellow taxis).
+        data_type: numeric
+      - name: improvement_surcharge
+        description: Improvement surcharge assessed on hailed trips at flag drop.
+        data_type: numeric
+      - name: total_amount
+        description: Total amount charged to passengers (does not include cash tips).
+        data_type: numeric
+      - name: payment_type
+        description: Numeric code signifying how the passenger paid for the trip.
+        data_type: integer
+      - name: payment_type_description
+        description: Human-readable payment method derived from payment_type.
+        data_type: varchar
+
+  - name: int_trips_unioned
+    description: >
+      Intermediate model combining deduplicated green and yellow taxi trips
+      with a service_type discriminator column.
+    config:
+      meta:
+        layer: intermediate
+    columns:
+      - name: vendorid
+        description: TPEP/LPEP provider code.
+        data_type: integer
+      - name: ratecodeid
+        description: Final rate code in effect at the end of the trip.
+        data_type: integer
+      - name: pickup_locationid
+        description: TLC Taxi Zone ID where the trip started.
+        data_type: integer
+      - name: dropoff_locationid
+        description: TLC Taxi Zone ID where the trip ended.
+        data_type: integer
+      - name: pickup_datetime
+        description: Date and time when the meter was engaged.
+        data_type: timestamp
+      - name: dropoff_datetime
+        description: Date and time when the meter was disengaged.
+        data_type: timestamp
+      - name: store_and_fwd_flag
+        description: Store-and-forward flag (Y/N).
+        data_type: varchar
+      - name: passenger_count
+        description: Number of passengers in the vehicle.
+        data_type: integer
+      - name: trip_distance
+        description: Elapsed trip distance in miles.
+        data_type: numeric
+      - name: trip_type
+        description: Street-hail (1) or dispatch (2).
+        data_type: integer
+      - name: fare_amount
+        description: Metered fare amount.
+        data_type: numeric
+      - name: extra
+        description: Miscellaneous extras and surcharges.
+        data_type: numeric
+      - name: mta_tax
+        description: MTA tax amount.
+        data_type: numeric
+      - name: tip_amount
+        description: Tip amount.
+        data_type: numeric
+      - name: tolls_amount
+        description: Tolls amount.
+        data_type: numeric
+      - name: ehail_fee
+        description: E-hail fee amount.
+        data_type: numeric
+      - name: improvement_surcharge
+        description: Improvement surcharge amount.
+        data_type: numeric
+      - name: total_amount
+        description: Total amount charged to passengers.
+        data_type: numeric
+      - name: payment_type
+        description: Numeric payment type code.
+        data_type: integer
+      - name: payment_type_description
+        description: Human-readable payment method.
+        data_type: varchar
+      - name: service_type
+        description: Taxi service type ('Green' or 'Yellow').
+        data_type: varchar
+
+  - name: fct_trips
+    description: >
+      Fact table of all deduplicated NYC green and yellow taxi trips with a surrogate trip_id.
+      Grain: one row per unique trip.
+    config:
+      meta:
+        layer: marts
+        model_type: fact
+    columns:
+      - name: trip_id
+        description: MD5 surrogate primary key generated from vendor, timestamps, locations, fare, and distance.
+        data_type: varchar
+        tests:
+          - not_null
+      - name: vendorid
+        description: Foreign key to dim_vendors.
+        data_type: integer
+      - name: ratecodeid
+        description: Final rate code in effect at the end of the trip.
+        data_type: integer
+      - name: pickup_locationid
+        description: Foreign key to dim_zones for the pickup location.
+        data_type: integer
+      - name: dropoff_locationid
+        description: Foreign key to dim_zones for the dropoff location.
+        data_type: integer
+      - name: pickup_datetime
+        description: Date and time when the meter was engaged.
+        data_type: timestamp
+      - name: dropoff_datetime
+        description: Date and time when the meter was disengaged.
+        data_type: timestamp
+      - name: store_and_fwd_flag
+        description: Store-and-forward flag (Y/N).
+        data_type: varchar
+      - name: passenger_count
+        description: Number of passengers in the vehicle.
+        data_type: integer
+      - name: trip_distance
+        description: Elapsed trip distance in miles.
+        data_type: numeric
+      - name: trip_type
+        description: Street-hail (1) or dispatch (2).
+        data_type: integer
+      - name: fare_amount
+        description: Metered fare amount.
+        data_type: numeric
+      - name: extra
+        description: Miscellaneous extras and surcharges.
+        data_type: numeric
+      - name: mta_tax
+        description: MTA tax amount.
+        data_type: numeric
+      - name: tip_amount
+        description: Tip amount.
+        data_type: numeric
+      - name: tolls_amount
+        description: Tolls amount.
+        data_type: numeric
+      - name: ehail_fee
+        description: E-hail fee amount.
+        data_type: numeric
+      - name: improvement_surcharge
+        description: Improvement surcharge amount.
+        data_type: numeric
+      - name: total_amount
+        description: Total amount charged to passengers.
+        data_type: numeric
+      - name: payment_type
+        description: Numeric payment type code.
+        data_type: integer
+      - name: payment_type_description
+        description: Human-readable payment method.
+        data_type: varchar
+      - name: service_type
+        description: Taxi service type ('Green' or 'Yellow').
+        data_type: varchar
+
+  - name: dim_zones
+    description: >
+      Zone lookup table containing location_id, borough, zone name, and service zone.
+      One row per taxi zone in NYC.
+    config:
+      meta:
+        layer: marts
+        model_type: dimension
+    columns:
+      - name: location_id
+        description: Primary key for taxi zones.
+        data_type: integer
+        tests:
+          - unique
+          - not_null
+      - name: borough
+        description: NYC borough name (Manhattan, Queens, Brooklyn, Bronx, Staten Island, EWR).
+        data_type: varchar
+      - name: zone
+        description: Taxi zone name/neighborhood.
+        data_type: varchar
+      - name: service_zone
+        description: Service zone type (Yellow Zone, Boro Zone, or EWR).
+        data_type: varchar
+
+  - name: dim_vendors
+    description: >
+      Dimension table mapping distinct vendorid values to human-readable vendor names.
+    config:
+      meta:
+        layer: marts
+        model_type: dimension
+    columns:
+      - name: vendorid
+        description: Primary key for taxi technology vendors.
+        data_type: integer
+        tests:
+          - unique
+          - not_null
+      - name: vendor_name
+        description: Human-readable vendor name (Creative Mobile Technologies, VeriFone Inc., Unknown/Other).
+        data_type: varchar

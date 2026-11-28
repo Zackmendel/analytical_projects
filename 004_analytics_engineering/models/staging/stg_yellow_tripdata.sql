@@ -1,6 +1,6 @@
 WITH tripdata AS (
     SELECT *
-    FROM {{ source('nytaxi', 'yellow_tripdata') }}
+    FROM {{ source('staging', 'yellow_tripdata') }}
     WHERE VendorId IS NOT NULL
 ),
 

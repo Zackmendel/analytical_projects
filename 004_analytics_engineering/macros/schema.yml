@@ -1,0 +1,29 @@
+version: 2
+
+macros:
+  - name: generate_surrogate_key
+    description: >
+      Generates an MD5 surrogate key hash by concatenating a list of columns
+      with '-' and replacing NULLs with '_null_'.
+    arguments:
+      - name: field_list
+        type: list[string]
+        description: List of column names to include in the surrogate key hash.
+
+  - name: get_payment_type_description
+    description: >
+      Maps a numeric payment_type code to its human-readable description
+      (Credit card, Cash, No charge, Dispute, Unknown, Voided trip, or EMPTY).
+    arguments:
+      - name: payment_type
+        type: string
+        description: Name of the payment_type column or SQL expression to cast and map.
+
+  - name: get_vendor_data
+    description: >
+      Maps a vendorid column to the corresponding taxi technology vendor name
+      using a SQL CASE expression.
+    arguments:
+      - name: vendor_id_column
+        type: string
+        description: Name of the vendorid column to map.
