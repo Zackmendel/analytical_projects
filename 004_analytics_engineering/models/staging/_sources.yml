@@ -5,8 +5,8 @@ sources:
     description: >
       Raw NYC taxi trip data loaded from BigQuery external tables.
       Contains both yellow and green taxi trip records for 2019-2020.
-    database: production
-    schema: trips_data_all
+    database: taxi_rides_ny
+    schema: prod
 
     tables:
       - name: green_tripdata
@@ -16,3 +16,7 @@ sources:
 
       - name: yellow_tripdata
         description: Yellow taxi trips, primarily from Manhattan
+
+      - name: fhv_tripdata
+        description: >
+          Fhv (for hire vehicle) trip records
